@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+# Explicitly declare standard permissions to enforce least privilege
+permissions:
+  contents: read
+
+env:
+  ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: 'true'
+
+jobs:
+  zerox-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Zero-X Security Scan
+        id: zerox
+        uses: zero-x-security/zero-x-actions@v1.0.2
+        with:
+          zerox-api-key: ${{ secrets.ZEROX_API_KEY }}
+          zerox-url: https://qa.zero-x.cloud
+
+      - name: Open scan results
+        env:
+          SCAN_RESULT_URL: ${{ steps.zerox.outputs.scanResultUrl }}
+        run: 'echo "Results: $SCAN_RESULT_URL"'
+
+      - name: Upload result to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: zerox-results.sarif
