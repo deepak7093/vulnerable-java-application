@@ -1,4 +1,4 @@
-name: CI
+name: zero-x scan
 
 on:
   push:
